@@ -1,0 +1,66 @@
+import fs from 'fs';
+import path from 'path';
+
+(async () => {
+  const file = path.resolve(__dirname, 'input.json');
+  const obj = JSON.parse(fs.readFileSync(file, 'utf8'));
+
+  // Extract n and k values
+  const n = obj.keys.n;
+  const k = obj.keys.k;
+  console.log('n:', n, 'k:', k);
+
+  // Extract roots
+  const { x, y } = extractRoots(obj);
+  console.log('Roots:', { x, y });
+
+  // Compute constant term using Lagrange Interpolation
+  const constantTerm = lagrangeInterpolation(x, y);
+  console.log('Constant term:', constantTerm);
+})();
+
+/**
+ * Extracts x and y values from the input JSON.
+ * @param {Object} obj - The input JSON object.
+ * @returns {Object} An object containing arrays of x and y values.
+ */
+function extractRoots(obj) {
+  const x = [];
+  const y = [];
+
+  for (let key in obj) {
+    if (!isNaN(key)) {
+      const base = parseInt(obj[key].base);
+      const value = obj[key].value;
+      const yValue = parseInt(value, base);
+      const xValue = parseInt(key);
+      x.push(xValue);
+      y.push(yValue);
+    }
+  }
+
+  return { x, y };
+}
+
+/**
+ * Performs Lagrange Interpolation to find the constant term.
+ * @param {Array} x - Array of x values.
+ * @param {Array} y - Array of y values.
+ * @returns {number} The constant term of the interpolated polynomial.
+ */
+function lagrangeInterpolation(x, y) {
+  const n = x.length;
+  let constantTerm = 0;
+
+  for (let i = 0; i < n; i++) {
+    let term = y[i];
+    for (let j = 0; j < n; j++) {
+      if (i !== j) {
+        term *= (0 - x[j]) / (x[i] - x[j]);
+      }
+    }
+    constantTerm += term;
+  }
+
+  return constantTerm;
+}
